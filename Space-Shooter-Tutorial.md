@@ -14,7 +14,9 @@ You should now have a simple space shooter game working.
 
 ### Smart Contract Setup
 
-**TODO**
+The smart contract we'll be using can be found here: https://github.com/svntax/near-high-scores-tracking. You can deploy your own copy of the smart contract and use its name in place of the one being used in this tutorial (see [here](https://docs.near.org/docs/tools/near-cli#contracts) for more info on deploying contracts). Using `dev-deploy` is recommend while the game is still being developed.
+
+The contract has two methods, a view method `getScores()`, and a change method `submitScore()`. The `getScores()` method returns an unsorted array of score objects, each which has a username string, and a score integer. The `submitScore()` method is used to submit your score to the contract, and then the contract will check if the score is high enough to enter the top 10 placements.
 
 The project already comes with the NEAR SDK, so the rest of the tutorial will be about implementation.
 
@@ -272,5 +274,6 @@ Now there are a couple of things to point out:
 
 * Instead of having to create a new `WalletConnection` object every time we need one, you can also create a new global singleton, save one `WalletConnection` instance there, and that way you can access it anywhere in your code.
 * Similarly, you can have a global constant for the smart contract's name to access anywhere as needed.
-* When your game is ready to be published officially, you can change the values of the config object to connect to mainnet instead of testnet.
+* When your game is ready to be published officially, you can change the values of the config object passed to `Near.start_connection()` to connect to mainnet instead of testnet.
 * When exporting to Android, make sure the `Internet` permission is on. The SDK requires internet permissions because when a user is redirected to the NEAR web wallet, the SDK creates a temporary local HTTP server in order to capture the redirect that happens after you've authorized the game.
+* Technically, there is no "server-side" verification being done when a user submits a score, so you will have to decide how you want to handle that in your game. Furthermore, the smart contract has a max of 10 entries for the high scores, which you can change if you want, but you'll have to update the high scores screen to account for that.
