@@ -123,9 +123,87 @@ Now when you run the game and go to the high scores screen, you should see somet
 
 **TODO** screenshot of high scores after being fetched
 
+If for any reason, the game fails to retrieve the high scores, we can display a message in the middle telling the user. To do so, you can add a new `Label` node, place it in the middle, set its text to a message like "Error: Failed to get high scores", and hide it by default. Then, in our script, show this label if an error occurred.
+
+```GDScript
+...
+if result.has("error"):
+    $MessageLabel.show()
+else:
+...
+```
+
 ## NEAR Wallet Login
 
-**TODO**
+In order to let users sign in with their NEAR wallet, we can add a login button in the main menu with that functionality.
+
+First, let's duplicate one of the existing buttons, drag it outside of the Buttons container, move it to a corner, rename it, and set up a new function for its `pressed()` signal. We can also add a new `Label` node to display the user's name when logged in.
+
+**TODO** screenshot of new login button
+
+Next, in our `MainMenu.gd` script, after connecting to the NEAR network, we have to create a new `WalletConnection`, set up functions for the `user_signed_in` and `user_signed_out` signals, and make sure the login button and username label have the correct text set if the user is already logged in.
+
+```GDScript
+extends Node2D
+
+onready var login_button = $LoginButton
+onready var player_name_label = $PlayerNameLabel
+
+var config = {
+    "network_id": "testnet",
+    "node_url": "https://rpc.testnet.near.org",
+    "wallet_url": "https://wallet.testnet.near.org",
+}
+var wallet_connection
+
+func _ready():
+    player_name_label.hide()
+    if Near.near_connection == null:
+        Near.start_connection(config)
+	
+    wallet_connection = WalletConnection.new(Near.near_connection)
+    wallet_connection.connect("user_signed_in", self, "_on_user_signed_in")
+    wallet_connection.connect("user_signed_out", self, "_on_user_signed_out")
+    if wallet_connection.is_signed_in():
+        _on_user_signed_in(wallet_connection)
+
+func _on_user_signed_in(wallet: WalletConnection):
+    login_button.set_text("Sign Out")
+    player_name_label.show()
+    player_name_label.set_text(wallet.get_account_id())
+
+func _on_user_signed_out(wallet: WalletConnection):
+    login_button.set_text("Sign In")
+    player_name_label.hide()
+
+func _on_StartButton_pressed():
+    get_tree().change_scene("res://Gameplay.tscn")
+
+func _on_ExitButton_pressed():
+    get_tree().quit()
+
+func _on_HighScoresButton_pressed():
+    get_tree().change_scene("res://HighScoresMenu.tscn")
+
+func _on_LoginButton_pressed():
+    pass # Replace with function body.
+```
+
+Then, we can crate a new constant at the top of the script for the smart contract's name, and in `_on_LoginButton_pressed()`, call either `sign_in()` or `sign_out()` depending on whether the user is signed in or not.
+
+```GDScript
+const CONTRACT_NAME = "name of your smart contract here"
+
+# ... other code ...
+
+func _on_LoginButton_pressed():
+    if wallet_connection.is_signed_in():
+        wallet_connection.sign_out()
+    else:
+        wallet_connection.sign_in(CONTRACT_NAME)
+```
+
+Now, when you run the game and click on "Sign In", you'll be redirected to the NEAR web wallet, where you can authorize the game to create a new access key, and once you're done, you can close the browser tab and go back to the game.
 
 ## Submitting Your Score
 
