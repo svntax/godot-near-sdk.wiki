@@ -266,7 +266,9 @@ Note that the argument name must match the parameter name on the smart contract,
 
 ## Final Notes
 
-At this point, you should now have a working NEAR space shooter game! Now there are a couple of things to point out:
+At this point, you should now have a working NEAR space shooter game! You can check out a finished version of the game with NEAR integration here: https://github.com/svntax/near-space-shooter/tree/complete-version.
+
+Now there are a couple of things to point out:
 
 * Instead of having to create a new `WalletConnection` object every time we need one, you can also create a new global singleton, save one `WalletConnection` instance there, and that way you can access it anywhere in your code.
 * Similarly, you can have a global constant for the smart contract's name to access anywhere as needed.
