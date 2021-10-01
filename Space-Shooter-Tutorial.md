@@ -78,6 +78,8 @@ func _on_HighScoresButton_pressed():
 
 Then in our high scores menu script, we'll call the `getScores()` method from our smart contract to retrieve the high scores. The return value will be a JSON string, which when parsed, will be an array of dictionaries, each with a `username` and `value` field. Our strategy here is to use the placeholder label nodes as templates by hiding them, duplicating them and setting their respective values for each score in the array, and at the end, add them to the grid container node.
 
+The array of scores comes unsorted, so we need to sort them first. For simplicity, and because we're dealing with a very small array, we'll use selection sort.
+
 The `HighScoresMenu.gd` script should now look something like the following, including a new function for the back button:
 
 ```GDScript
@@ -104,6 +106,19 @@ func _ready():
         var data = result.data
         var json_data = JSON.parse(data)
         var high_scores: Array = json_data.result
+
+        # Selection sort
+        for i in high_scores.size() - 1:
+            var indexOfLargest = i
+            for j in range(i+1, high_scores.size()):
+                if high_scores[j].value > high_scores[indexOfLargest].value:
+                    indexOfLargest = j
+            if indexOfLargest != i:
+                # Swap
+                var temp = high_scores[i]
+                high_scores[i] = high_scores[indexOfLargest]
+                high_scores[indexOfLargest] = temp
+
         for score in high_scores:
             var name_label = player_name_label.duplicate()
             name_label.set_text(score.username)
@@ -205,6 +220,55 @@ func _on_LoginButton_pressed():
 
 Now, when you run the game and click on "Sign In", you'll be redirected to the NEAR web wallet, where you can authorize the game to create a new access key, and once you're done, you can close the browser tab and go back to the game.
 
+**TODO** screenshot of title screen after being logged in
+
 ## Submitting Your Score
 
-**TODO**
+To submit your score to the smart contract, in the `Gameplay.gd` script, we'll need to create another `WalletConnection` object here. Note that `WalletConnection` is mainly a class to represent a potential connection to the NEAR network through a wallet. What this means is, we can technically create a new `WalletConnection` object anywhere in the game, and it will automatically know whether the user is signed in or not because the access key is stored locally in a config file, and `WalletConnection` looks for the key there.
+
+Let's update `Gameplay.gd` to have a new wallet connection, and when the player has lost all lives, check if the player is logged in, and if so, call the `submitScore()` method on the smart contract.
+
+```GDScript
+extends Node2D
+
+const CONTRACT_NAME = "name of your smart contract here"
+
+onready var game_ui = $UILayer/GameUI
+onready var animation_player = $AnimationPlayer
+onready var spawn_system = $SpawnSystem
+onready var player = $Player
+
+var wallet_connection
+
+func _ready():
+    wallet_connection = WalletConnection.new(Near.near_connection)
+    game_ui.set_lives(3)
+    game_ui.set_score(0)
+    animation_player.play("intro")
+
+func _on_Player_life_lost(remaining_lives: int):
+    if remaining_lives < 0:
+        animation_player.play("game_over")
+        spawn_system.stop_spawning()
+        if wallet_connection.is_signed_in():
+            var args = {"newScore": game_ui.score}
+            wallet_connection.call_change_method(CONTRACT_NAME, "submitScore", args)
+    else:
+        game_ui.remove_life()
+
+func _on_AnimationPlayer_animation_finished(anim_name):
+    if anim_name == "intro":
+        spawn_system.start_spawning()
+        player.state = player.States.ALIVE
+```
+
+Note that the argument name must match the parameter name on the smart contract, which is "newScore" in this case.
+
+## Final Notes
+
+At this point, you should now have a working NEAR space shooter game! Now there are a couple of things to point out:
+
+* Instead of having to create a new `WalletConnection` object every time we need one, you can also create a new global singleton, save one `WalletConnection` instance there, and that way you can access it anywhere in your code.
+* Similarly, you can have a global constant for the smart contract's name to access anywhere as needed.
+* When your game is ready to be published officially, you can change the values of the config object to connect to mainnet instead of testnet.
+* When exporting to Android, make sure the `Internet` permission is on. The SDK requires internet permissions because when a user is redirected to the NEAR web wallet, the SDK creates a temporary local HTTP server in order to capture the redirect that happens after you've authorized the game.
