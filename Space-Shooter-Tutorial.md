@@ -8,9 +8,9 @@ This tutorial will show you how to use the NEAR SDK in an existing space shooter
 2. Open the project using the C# Mono version of Godot 3.3.3.
 3. Have Godot generate the C# project files by adding a C# script (you can delete it afterwards). See [here](https://docs.godotengine.org/en/stable/getting_started/scripting/c_sharp/c_sharp_basics.html#project-setup-and-workflow) for more info.
 
-You should now have a simple space shooter game working.
+You should now have a simple space shooter game working. The controls for the game are all mouse/touch only. Click or touch to press buttons and to shoot.
 
-**TODO** screenshot here
+![Screenshot of gameplay](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/gameplay_screenshot.png)
 
 ### Smart Contract Setup
 
@@ -24,11 +24,11 @@ The project already comes with the NEAR SDK, so the rest of the tutorial will be
 
 The game is missing a high scores screen, so let's add one. First, we can duplicate one of the existing buttons in the main menu, rename it, and set up a new function in `MainMenu.gd` for its `pressed()` signal.
 
-**TODO** screenshot of new high scores button
+![Screenshot of new high scores button](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/high_scores_button.PNG)
 
 Next, let's create a new scene for the high scores screen, name it `HighScoresMenu`, and save it in the root project folder, the same place where the main menu scene is saved. We'll also create a new script for it with the same name, which later on will handle fetching the high scores from NEAR.
 
-**TODO** screenshot of new files for high score menu
+![Screenshot of new files for high score menu](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/high_scores_menu_files.PNG)
 
 Now we can go back to the `MainMenu.gd` script, and make the game change to this new scene when the high scores button is pressed. The script should now look something like the following:
 
@@ -49,7 +49,7 @@ We can start setting up the high scores menu by adding backgrounds, text labels,
 
 Here is how I'll be setting up the scene:
 
-**TODO** screenshot of high scores menu with UI elements
+![Screenshot of high scores screen with UI elements](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/high_scores_menu_with_ui.PNG)
 
 I copied the background and header label from the main menu, added a button for going back to the main menu, and then added a new `GridContainer` node with 2 columns and two placeholder `Label` nodes for the player's name and score. These label nodes have their horizontal size flags set to Fill and Expand in order to make them take up the entire width of the column. The player label is left-aligned, and the score label is right-aligned.
 
@@ -138,7 +138,7 @@ func _on_BackButton_pressed():
 
 Now when you run the game and go to the high scores screen, you should see something like this:
 
-**TODO** screenshot of high scores after being fetched
+![Screenshot of high scores after being fetched](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/high_scores_example_screenshot.png)
 
 If for any reason, the game fails to retrieve the high scores, we can display a message in the middle telling the user. To do so, you can add a new `Label` node, place it in the middle, set its text to a message like "Error: Failed to get high scores", and hide it by default. Then, in our script, show this label if an error occurred.
 
@@ -156,7 +156,7 @@ In order to let users sign in with their NEAR wallet, we can add a login button 
 
 First, let's duplicate one of the existing buttons, drag it outside of the Buttons container, move it to a corner, rename it, and set up a new function for its `pressed()` signal. We can also add a new `Label` node to display the user's name when logged in.
 
-**TODO** screenshot of new login button
+![Screenshot of new login button](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/login_button.PNG)
 
 Next, in our `MainMenu.gd` script, after connecting to the NEAR network, we have to create a new `WalletConnection`, set up functions for the `user_signed_in` and `user_signed_out` signals, and make sure the login button and username label have the correct text set if the user is already logged in.
 
@@ -222,7 +222,7 @@ func _on_LoginButton_pressed():
 
 Now, when you run the game and click on "Sign In", you'll be redirected to the NEAR web wallet, where you can authorize the game to create a new access key, and once you're done, you can close the browser tab and go back to the game.
 
-**TODO** screenshot of title screen after being logged in
+![Screenshot of main menu after being logged in](https://github.com/svntax/near-space-shooter/blob/complete-version/tutorial_images/main_menu_logged_in.png)
 
 ## Submitting Your Score
 
@@ -268,12 +268,12 @@ Note that the argument name must match the parameter name on the smart contract,
 
 ## Final Notes
 
-At this point, you should now have a working NEAR space shooter game! You can check out a finished version of the game with NEAR integration here: https://github.com/svntax/near-space-shooter/tree/complete-version.
+At this point, you should now have a working NEAR space shooter game! You can check out the finished version of the game with NEAR integration here: https://github.com/svntax/near-space-shooter/tree/complete-version (remove the `tutorial_images` folder after downloading/cloning).
 
 Now there are a couple of things to point out:
 
 * Instead of having to create a new `WalletConnection` object every time we need one, you can also create a new global singleton, save one `WalletConnection` instance there, and that way you can access it anywhere in your code.
 * Similarly, you can have a global constant for the smart contract's name to access anywhere as needed.
 * When your game is ready to be published officially, you can change the values of the config object passed to `Near.start_connection()` to connect to mainnet instead of testnet.
-* When exporting to Android, make sure the `Internet` permission is on. The SDK requires internet permissions because when a user is redirected to the NEAR web wallet, the SDK creates a temporary local HTTP server in order to capture the redirect that happens after you've authorized the game.
+* **(IMPORTANT)**: If exporting to Android, make sure the `Internet` permission is on. The SDK requires internet permissions because when a user is redirected to the NEAR web wallet, the SDK creates a temporary local HTTP server in order to capture the redirect that happens after you've authorized the game.
 * Technically, there is no "server-side" verification being done when a user submits a score, so you will have to decide how you want to handle that in your game. Furthermore, the smart contract has a max of 10 entries for the high scores, which you can change if you want, but you'll have to update the high scores screen to account for that.
