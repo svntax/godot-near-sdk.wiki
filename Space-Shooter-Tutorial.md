@@ -2,6 +2,8 @@
 
 This tutorial will show you how to use the NEAR SDK in an existing space shooter game.
 
+You can check the live final version [here](https://svntax.me/near-space-shooter/).
+
 ## Setup
 
 1. Clone the project from here: https://github.com/svntax/near-space-shooter
