@@ -7,7 +7,7 @@ You can check the final result [here](https://svntax.me/near-space-shooter/).
 ## Setup
 
 1. Clone the project from here: https://github.com/svntax/near-space-shooter
-2. Open the project using the C# Mono version of Godot 3.4.
+2. Open the project using the C# Mono version of Godot 3.4.3
 3. Have Godot generate the C# project files by adding a C# script (you can delete it afterwards). See [here](https://docs.godotengine.org/en/stable/getting_started/scripting/c_sharp/c_sharp_basics.html#project-setup-and-workflow) for more info.
 
 You should now have a simple space shooter game working. The controls for the game are all mouse/touch only. Click or touch to press buttons and to shoot.
